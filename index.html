@@ -1,0 +1,929 @@
+<!DOCTYPE html>
+<html lang="ko" id="htmlRoot">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>오늘의 한마디 - 플래너에 적기 좋은 한마디</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/html2canvas/1.4.1/html2canvas.min.js"></script>
+    <link href="https://fonts.googleapis.com/css2?family=Noto+Serif+KR:wght@400;500;600;700&display=swap" rel="stylesheet">
+    <style>
+        * {
+            font-family: 'Noto Serif KR', serif;
+        }
+
+        body {
+            background: linear-gradient(145deg, #0f1318 0%, #191f24 40%, #111417 100%);
+            min-height: 100vh;
+            color: #ececec;
+            transition: background 0.8s ease, color 0.8s ease;
+        }
+
+        /* 테마 색상 정의 */
+        body.theme-milktea {
+            background: linear-gradient(145deg, #f3ede4 0%, #f0e6d8 40%, #faf5f0 100%);
+            color: #3a3a3a;
+        }
+
+        body.theme-lavender {
+            background: linear-gradient(145deg, #ede9f6 0%, #e8ddf2 40%, #f3f0fa 100%);
+            color: #3a3a3a;
+        }
+
+        body.theme-mint {
+            background: linear-gradient(145deg, #d4f1e4 0%, #dff5eb 40%, #e8fbf3 100%);
+            color: #2c3e34;
+        }
+
+        body.theme-dark {
+            background: linear-gradient(145deg, #0f1318 0%, #191f24 40%, #111417 100%);
+            color: #ececec;
+        }
+
+        /* 테마 변경 시 글씨색 조정 */
+        body.theme-milktea .card-container,
+        body.theme-lavender .card-container,
+        body.theme-mint .card-container {
+            background: rgba(255, 255, 255, 0.85);
+            border: 1px solid rgba(100, 100, 100, 0.12);
+            box-shadow: 0 24px 60px rgba(100, 100, 100, 0.1);
+        }
+
+        body.theme-milktea .card-container,
+        body.theme-lavender .card-container,
+        body.theme-mint .card-container {
+            border-color: rgba(100, 100, 100, 0.08);
+        }
+
+        body.theme-milktea .quote-text,
+        body.theme-lavender .quote-text,
+        body.theme-mint .quote-text {
+            color: #1a1a1a;
+        }
+
+        body.theme-milktea .quote-source,
+        body.theme-lavender .quote-source,
+        body.theme-mint .quote-source {
+            color: #444444;
+        }
+
+        body.theme-dark .card-container {
+            background: rgba(18, 22, 26, 0.96);
+            border: 1px solid rgba(255, 255, 255, 0.08);
+            box-shadow: 0 32px 90px rgba(0, 0, 0, 0.55);
+        }
+
+        body.theme-dark .quote-text {
+            color: #f5f5f5;
+        }
+
+        body.theme-dark .quote-source {
+            color: #a8b0b8;
+        }
+
+        .card-container {
+            animation: cardFadeIn 0.8s ease-out;
+            background: rgba(18, 22, 26, 0.96);
+            border: 1px solid rgba(255, 255, 255, 0.08);
+            box-shadow: 0 32px 90px rgba(0, 0, 0, 0.55);
+        }
+
+        @keyframes cardFadeIn {
+            from {
+                opacity: 0;
+                transform: translateY(14px);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        .quote-text {
+            font-size: 2rem;
+            line-height: 1.7;
+            color: #f5f5f5;
+        }
+
+        .quote-source {
+            font-size: 1rem;
+            color: #a8b0b8;
+            margin-top: 1.4rem;
+            font-style: italic;
+        }
+
+        .btn-primary {
+            background: #2e3640;
+            transition: background 0.25s ease, transform 0.25s ease, box-shadow 0.25s ease;
+            box-shadow: 0 14px 30px rgba(0, 0, 0, 0.35);
+        }
+
+        .btn-primary:hover {
+            background: #1b2129;
+            transform: translateY(-2px);
+        }
+
+        .btn-secondary {
+            background: #4f5560;
+            transition: background 0.25s ease, transform 0.25s ease, box-shadow 0.25s ease;
+            box-shadow: 0 14px 30px rgba(0, 0, 0, 0.28);
+        }
+
+        .btn-secondary:hover {
+            background: #383f4a;
+            transform: translateY(-2px);
+        }
+
+        .save-button-active {
+            color: #f9fafb;
+        }
+
+        #savedQuotesList .saved-quote-card {
+            background: rgba(255, 255, 255, 0.05);
+            border: 1px solid rgba(255, 255, 255, 0.08);
+            border-radius: 1.5rem;
+            padding: 1rem 1.2rem;
+        }
+
+        #savedQuotesList .saved-quote-card p {
+            color: #e9ecef;
+        }
+
+        #savedQuotesList .saved-quote-card .saved-quote-source {
+            color: #a0a8b2;
+            margin-top: 0.75rem;
+            font-size: 0.95rem;
+            font-style: italic;
+        }
+
+        .saved-remove-btn {
+            margin-top: 0.9rem;
+            color: #9aa3ad;
+            font-size: 0.85rem;
+        }
+
+        .saved-remove-btn:hover {
+            color: #f5f7fa;
+        }
+
+        button,
+        .theme-btn {
+            -webkit-tap-highlight-color: transparent;
+            -webkit-touch-callout: none;
+            touch-action: manipulation;
+        }
+
+        .theme-selector {
+            display: flex;
+            gap: 0.75rem;
+            align-items: center;
+        }
+
+        .theme-btn {
+            width: 2.2rem;
+            height: 2.2rem;
+            border-radius: 50%;
+            border: 2px solid rgba(255, 255, 255, 0.2);
+            cursor: pointer;
+            transition: all 0.3s ease;
+            box-shadow: 0 4px 12px rgba(0, 0, 0, 0.15);
+        }
+
+        .theme-btn:hover {
+            transform: scale(1.1);
+            border-color: rgba(255, 255, 255, 0.4);
+            box-shadow: 0 6px 16px rgba(0, 0, 0, 0.2);
+        }
+
+        .theme-btn:active {
+            transform: scale(0.95);
+        }
+
+        .theme-btn.active {
+            border-color: rgba(255, 255, 255, 0.5);
+            box-shadow: 0 0 12px rgba(255, 255, 255, 0.3), inset 0 0 6px rgba(255, 255, 255, 0.2);
+        }
+
+        .planner-grid {
+            display: grid;
+            grid-template-columns: minmax(280px, 1.05fr) minmax(280px, 0.95fr);
+            gap: 1.5rem;
+            margin-top: 2.5rem;
+        }
+
+        .planner-card {
+            background: rgba(255, 255, 255, 0.06);
+            border: 1px solid rgba(255, 255, 255, 0.12);
+            border-radius: 2rem;
+            padding: 1.5rem;
+            box-shadow: 0 24px 70px rgba(0, 0, 0, 0.22);
+        }
+
+        .planner-card h3 {
+            margin-bottom: 0.9rem;
+            font-size: 1.1rem;
+            font-weight: 700;
+            color: #f8fafc;
+        }
+
+        .planner-card label {
+            display: block;
+            margin-bottom: 0.5rem;
+            color: #cbd5e1;
+            font-size: 0.95rem;
+            font-weight: 500;
+        }
+
+        .planner-input,
+        .planner-textarea,
+        .planner-date {
+            width: 100%;
+            border-radius: 1rem;
+            border: 1px solid rgba(255, 255, 255, 0.13);
+            background: rgba(255, 255, 255, 0.04);
+            color: #f8fafc;
+            padding: 1rem 1.1rem;
+            font-size: 1rem;
+            transition: all 0.25s ease;
+        }
+
+        .planner-textarea {
+            min-height: 10rem;
+            resize: vertical;
+            line-height: 1.6;
+        }
+
+        .planner-input:focus,
+        .planner-textarea:focus,
+        .planner-date:focus {
+            outline: none;
+            border-color: rgba(148, 163, 184, 0.9);
+            background: rgba(255, 255, 255, 0.08);
+        }
+
+        .planner-help {
+            margin-top: 0.6rem;
+            color: #94a3b8;
+            font-size: 0.88rem;
+        }
+
+        .todo-controls {
+            display: flex;
+            gap: 0.85rem;
+            flex-wrap: wrap;
+            margin-bottom: 1rem;
+        }
+
+        .todo-controls input {
+            flex: 1;
+            min-width: 0;
+        }
+
+        .todo-item {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 0.8rem;
+            padding: 1rem 1.1rem;
+            border-radius: 1.2rem;
+            background: rgba(255, 255, 255, 0.04);
+            border: 1px solid rgba(255, 255, 255, 0.1);
+            margin-bottom: 0.85rem;
+        }
+
+        .todo-item.completed .todo-text {
+            text-decoration: line-through;
+            color: #94a3b8;
+        }
+
+        .todo-text {
+            flex: 1;
+            margin: 0;
+            color: #e2e8f0;
+            word-break: break-word;
+            font-size: 0.98rem;
+        }
+
+        .todo-actions {
+            display: flex;
+            gap: 0.6rem;
+            align-items: center;
+        }
+
+        .action-btn {
+            border: none;
+            background: transparent;
+            color: #cbd5e1;
+            cursor: pointer;
+            font-size: 0.95rem;
+            transition: color 0.2s ease;
+        }
+
+        .action-btn:hover {
+            color: #f8fafc;
+        }
+
+        .floating-action {
+            position: fixed;
+            left: 1.25rem;
+            bottom: 1.25rem;
+            z-index: 50;
+            border-radius: 9999px;
+            padding: 0.95rem 1.2rem;
+            background: rgba(255, 255, 255, 0.95);
+            color: #0f172a;
+            font-weight: 700;
+            box-shadow: 0 20px 45px rgba(15, 23, 42, 0.24);
+            border: 1px solid rgba(15, 23, 42, 0.08);
+        }
+
+        .modal-backdrop {
+            position: fixed;
+            inset: 0;
+            display: none;
+            align-items: center;
+            justify-content: center;
+            padding: 1.25rem;
+            background: rgba(8, 11, 19, 0.8);
+            z-index: 60;
+        }
+
+        .modal-backdrop.active {
+            display: flex;
+        }
+
+        .modal-content {
+            width: 100%;
+            max-width: 520px;
+            border-radius: 1.8rem;
+            background: rgba(12, 17, 27, 0.98);
+            border: 1px solid rgba(255, 255, 255, 0.12);
+            padding: 1.8rem;
+            box-shadow: 0 28px 80px rgba(0, 0, 0, 0.45);
+        }
+
+        .modal-content h3 {
+            margin-bottom: 1.2rem;
+            color: #f8fafc;
+        }
+
+        .modal-actions {
+            margin-top: 1.4rem;
+            display: flex;
+            gap: 0.9rem;
+            flex-wrap: wrap;
+            justify-content: flex-end;
+        }
+
+        .modal-actions button {
+            min-width: 120px;
+        }
+
+        @media (max-width: 960px) {
+            .planner-grid {
+                grid-template-columns: 1fr;
+            }
+        }
+
+        body.theme-milktea .planner-card,
+        body.theme-lavender .planner-card,
+        body.theme-mint .planner-card {
+            background: rgba(100, 100, 100, 0.08);
+            border: 1px solid rgba(100, 100, 100, 0.15);
+            box-shadow: 0 10px 30px rgba(100, 100, 100, 0.08);
+        }
+
+        body.theme-milktea .planner-card h3,
+        body.theme-lavender .planner-card h3,
+        body.theme-mint .planner-card h3 {
+            color: #1a1a1a;
+        }
+
+        body.theme-milktea .planner-card label,
+        body.theme-lavender .planner-card label,
+        body.theme-mint .planner-card label {
+            color: #4a4a4a;
+        }
+
+        body.theme-milktea .planner-input,
+        body.theme-lavender .planner-input,
+        body.theme-mint .planner-input,
+        body.theme-milktea .planner-textarea,
+        body.theme-lavender .planner-textarea,
+        body.theme-mint .planner-textarea,
+        body.theme-milktea .planner-date,
+        body.theme-lavender .planner-date,
+        body.theme-mint .planner-date {
+            background: rgba(255, 255, 255, 0.7);
+            border: 1px solid rgba(100, 100, 100, 0.2);
+            color: #1a1a1a;
+        }
+
+        body.theme-milktea .planner-input::placeholder,
+        body.theme-lavender .planner-input::placeholder,
+        body.theme-mint .planner-input::placeholder,
+        body.theme-milktea .planner-textarea::placeholder,
+        body.theme-lavender .planner-textarea::placeholder,
+        body.theme-mint .planner-textarea::placeholder {
+            color: #8a8a8a;
+        }
+
+        body.theme-milktea .planner-input:focus,
+        body.theme-lavender .planner-input:focus,
+        body.theme-mint .planner-input:focus,
+        body.theme-milktea .planner-textarea:focus,
+        body.theme-lavender .planner-textarea:focus,
+        body.theme-mint .planner-textarea:focus,
+        body.theme-milktea .planner-date:focus,
+        body.theme-lavender .planner-date:focus,
+        body.theme-mint .planner-date:focus {
+            border-color: rgba(100, 100, 100, 0.4);
+            background: rgba(255, 255, 255, 0.85);
+        }
+
+        body.theme-milktea .planner-help,
+        body.theme-lavender .planner-help,
+        body.theme-mint .planner-help {
+            color: #666666;
+        }
+
+        body.theme-milktea .todo-item,
+        body.theme-lavender .todo-item,
+        body.theme-mint .todo-item {
+            background: rgba(100, 100, 100, 0.1);
+            border: 1px solid rgba(100, 100, 100, 0.15);
+        }
+
+        body.theme-milktea .todo-text,
+        body.theme-lavender .todo-text,
+        body.theme-mint .todo-text {
+            color: #1a1a1a;
+        }
+
+        body.theme-milktea .action-btn,
+        body.theme-lavender .action-btn,
+        body.theme-mint .action-btn {
+            color: #555555;
+        }
+
+        body.theme-milktea .action-btn:hover,
+        body.theme-lavender .action-btn:hover,
+        body.theme-mint .action-btn:hover {
+            color: #1a1a1a;
+        }
+
+        body.theme-milktea .modal-backdrop,
+        body.theme-lavender .modal-backdrop,
+        body.theme-mint .modal-backdrop {
+            background: rgba(200, 200, 200, 0.5);
+        }
+
+        body.theme-milktea .modal-content,
+        body.theme-lavender .modal-content,
+        body.theme-mint .modal-content {
+            background: rgba(255, 255, 255, 0.95);
+            border: 1px solid rgba(100, 100, 100, 0.2);
+        }
+
+        body.theme-milktea .modal-content h3,
+        body.theme-lavender .modal-content h3,
+        body.theme-mint .modal-content h3 {
+            color: #1a1a1a;
+        }
+
+        body.theme-milktea .modal-content label,
+        body.theme-lavender .modal-content label,
+        body.theme-mint .modal-content label {
+            color: #4a4a4a;
+        }
+
+        body.theme-milktea h1,
+        body.theme-lavender h1,
+        body.theme-mint h1 {
+            color: #1a1a1a !important;
+        }
+
+        @media (max-width: 960px) {
+            .planner-grid {
+                grid-template-columns: 1fr;
+            }
+        }
+
+        @media (max-width: 640px) {
+            .planner-grid {
+                margin-top: 1.75rem;
+            }
+
+            .planner-card {
+                padding: 1.25rem;
+            }
+
+            .floating-action {
+                left: 0.9rem;
+                bottom: 0.9rem;
+                padding: 0.85rem 1rem;
+            }
+        }
+
+        .theme-milktea-btn {
+            background: linear-gradient(135deg, #f3ede4, #f0e6d8);
+        }
+
+        .theme-lavender-btn {
+            background: linear-gradient(135deg, #ede9f6, #e8ddf2);
+        }
+
+        .theme-mint-btn {
+            background: linear-gradient(135deg, #d4f1e4, #dff5eb);
+        }
+
+        .theme-dark-btn {
+            background: linear-gradient(135deg, #2a3138, #1a1f25);
+        }
+
+        body.theme-milktea .theme-selector,
+        body.theme-lavender .theme-selector,
+        body.theme-mint .theme-selector {
+            background: rgba(255, 255, 255, 0.6);
+            border: 1px solid rgba(100, 100, 100, 0.15);
+        }
+
+        body.theme-dark .theme-selector {
+            background: rgba(255, 255, 255, 0.08);
+            border: 1px solid rgba(255, 255, 255, 0.08);
+        }
+
+        body.theme-milktea .btn-primary,
+        body.theme-lavender .btn-primary,
+        body.theme-mint .btn-primary {
+            background: #5a5a5a;
+            box-shadow: 0 14px 30px rgba(90, 90, 90, 0.15);
+        }
+
+        body.theme-milktea .btn-primary:hover,
+        body.theme-lavender .btn-primary:hover,
+        body.theme-mint .btn-primary:hover {
+            background: #3a3a3a;
+        }
+
+        body.theme-milktea .btn-secondary,
+        body.theme-lavender .btn-secondary,
+        body.theme-mint .btn-secondary {
+            background: #8b8b8b;
+            box-shadow: 0 14px 30px rgba(139, 139, 139, 0.15);
+        }
+
+        body.theme-milktea .btn-secondary:hover,
+        body.theme-lavender .btn-secondary:hover,
+        body.theme-mint .btn-secondary:hover {
+            background: #6a6a6a;
+        }
+
+        body.theme-milktea #savedQuotesList .saved-quote-card,
+        body.theme-lavender #savedQuotesList .saved-quote-card,
+        body.theme-mint #savedQuotesList .saved-quote-card {
+            background: rgba(200, 200, 200, 0.15);
+            border: 1px solid rgba(100, 100, 100, 0.15);
+        }
+
+        body.theme-milktea #savedQuotesList .saved-quote-card p,
+        body.theme-lavender #savedQuotesList .saved-quote-card p,
+        body.theme-mint #savedQuotesList .saved-quote-card p {
+            color: #2a2a2a;
+        }
+
+        body.theme-milktea .saved-quote-source,
+        body.theme-lavender .saved-quote-source,
+        body.theme-mint .saved-quote-source {
+            color: #5a5a5a;
+        }
+
+        body.theme-milktea .saved-remove-btn,
+        body.theme-lavender .saved-remove-btn,
+        body.theme-mint .saved-remove-btn {
+            color: #7a7a7a;
+        }
+
+        body.theme-milktea .saved-remove-btn:hover,
+        body.theme-lavender .saved-remove-btn:hover,
+        body.theme-mint .saved-remove-btn:hover {
+            color: #2a2a2a;
+        }
+
+        body.theme-milktea #emptySavedText,
+        body.theme-lavender #emptySavedText,
+        body.theme-mint #emptySavedText {
+            color: #8a8a8a;
+        }
+
+        body.theme-milktea #clearSavedBtn,
+        body.theme-lavender #clearSavedBtn,
+        body.theme-mint #clearSavedBtn {
+            color: #6a6a6a;
+        }
+
+        body.theme-milktea #clearSavedBtn:hover,
+        body.theme-lavender #clearSavedBtn:hover,
+        body.theme-mint #clearSavedBtn:hover {
+            color: #2a2a2a;
+        }
+
+        body.theme-milktea h2,
+        body.theme-lavender h2,
+        body.theme-mint h2 {
+            color: #2a2a2a;
+        }
+
+        body.theme-milktea #dateDisplay,
+        body.theme-lavender #dateDisplay,
+        body.theme-mint #dateDisplay {
+            color: #6a6a6a;
+        }
+
+        body.theme-dark #dateDisplay {
+            color: #9aa3ad;
+        }
+
+        .dictation-section {
+            margin-top: 2rem;
+        }
+
+        .dictation-label {
+            font-size: 0.95rem;
+            font-weight: 500;
+            margin-bottom: 0.75rem;
+            color: #a8b0b8;
+        }
+
+        body.theme-milktea .dictation-label,
+        body.theme-lavender .dictation-label,
+        body.theme-mint .dictation-label {
+            color: #7a7a7a;
+        }
+
+        #dictationInput {
+            width: 100%;
+            padding: 1rem 1.2rem;
+            border: 2px solid rgba(255, 255, 255, 0.15);
+            border-radius: 1rem;
+            background: rgba(255, 255, 255, 0.03);
+            color: #e9ecef;
+            font-size: 1rem;
+            font-family: 'Noto Serif KR', serif;
+            transition: all 0.4s ease;
+            box-sizing: border-box;
+        }
+
+        body.theme-milktea #dictationInput,
+        body.theme-lavender #dictationInput,
+        body.theme-mint #dictationInput {
+            background: rgba(100, 100, 100, 0.06);
+            border-color: rgba(100, 100, 100, 0.2);
+            color: #2a2a2a;
+        }
+
+        body.theme-milktea #dictationInput::placeholder,
+        body.theme-lavender #dictationInput::placeholder,
+        body.theme-mint #dictationInput::placeholder {
+            color: #9a9a9a;
+        }
+
+        #dictationInput::placeholder {
+            color: #6a7278;
+        }
+
+        #dictationInput:focus {
+            outline: none;
+            border-color: rgba(255, 255, 255, 0.3);
+            background: rgba(255, 255, 255, 0.06);
+        }
+
+        #dictationInput.completed {
+            border-color: #22c55e;
+            background: rgba(34, 197, 94, 0.08);
+        }
+
+        body.theme-milktea #dictationInput.completed,
+        body.theme-lavender #dictationInput.completed,
+        body.theme-mint #dictationInput.completed {
+            border-color: #16a34a;
+            background: rgba(22, 163, 74, 0.1);
+        }
+
+        .dictation-message {
+            margin-top: 0.75rem;
+            font-size: 0.9rem;
+            color: #22c55e;
+            display: none;
+            visibility: hidden;
+            opacity: 0;
+            transition: opacity 0.3s ease;
+            font-weight: 500;
+            text-align: center;
+        }
+
+        .dictation-message.show {
+            display: block;
+            visibility: visible;
+            opacity: 1;
+        }
+
+        body.theme-milktea .dictation-message,
+        body.theme-lavender .dictation-message,
+        body.theme-mint .dictation-message {
+            color: #16a34a;
+        }
+
+        @media (max-width: 640px) {
+            .card-container {
+                padding: 2rem;
+            }
+
+            .quote-text {
+                font-size: 1.55rem;
+                line-height: 1.6;
+            }
+
+            .quote-source {
+                font-size: 0.95rem;
+                margin-top: 1.2rem;
+            }
+
+            .btn-primary,
+            .btn-secondary {
+                padding: 0.85rem 1.4rem;
+                font-size: 0.95rem;
+            }
+
+            .theme-selector {
+                gap: 0.5rem;
+                padding: 0.5rem;
+            }
+
+            .theme-btn {
+                width: 1.9rem;
+                height: 1.9rem;
+            }
+
+            .dictation-section {
+                margin-top: 1.6rem;
+            }
+
+            #dictationInput {
+                font-size: 0.95rem;
+                padding: 0.9rem 1rem;
+            }
+        }
+
+        @media (max-width: 420px) {
+            body {
+                padding: 1rem;
+            }
+
+            .card-container {
+                padding: 1.6rem;
+            }
+
+            .quote-text {
+                font-size: 1.4rem;
+            }
+
+            .theme-selector {
+                gap: 0.45rem;
+            }
+
+            .theme-btn {
+                width: 1.75rem;
+                height: 1.75rem;
+            }
+        }
+
+        @keyframes toastIn {
+            from {
+                opacity: 0;
+                transform: translateY(24px);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        .toast.fade-out {
+            animation: toastOut 0.4s ease-in forwards;
+        }
+
+        @keyframes toastOut {
+            from {
+                opacity: 1;
+                transform: translateY(0);
+            }
+            to {
+                opacity: 0;
+                transform: translateY(24px);
+            }
+        }
+    </style>
+</head>
+<body class="flex items-center justify-center min-h-screen p-6 theme-dark">
+    <!-- 우측 상단 테마 선택기 -->
+    <div class="fixed top-6 right-6 theme-selector">
+        <button class="theme-btn theme-milktea-btn active" id="themeMilkteaBtn" title="밀크티 베이지"></button>
+        <button class="theme-btn theme-lavender-btn" id="themeLavenderBtn" title="라벤더 퍼플"></button>
+        <button class="theme-btn theme-mint-btn" id="themeMintBtn" title="민트 그린"></button>
+        <button class="theme-btn theme-dark-btn" id="themeDarkBtn" title="다크 모노"></button>
+    </div>
+
+    <div class="w-full max-w-2xl">
+        <div class="text-center mb-10">
+            <h1 class="text-4xl font-semibold tracking-widest" style="letter-spacing: 0.25em; color: #f5f7fa;">오늘의 한마디</h1>
+            <p id="dateDisplay" class="mt-3 text-sm" style="color: #9aa3ad;"></p>
+        </div>
+
+        <div class="card-container rounded-[2rem] p-12 relative">
+            <div class="text-6xl text-center text-[#7a7a7a] opacity-50 mb-5">“</div>
+            <div id="quoteText" class="quote-text text-center font-medium"></div>
+            <div id="quoteSource" class="quote-source text-center"></div>
+            <div class="text-6xl text-center text-[#7a7a7a] opacity-50 mt-6">”</div>
+            <button id="saveQuoteBtn" class="absolute right-6 bottom-6 flex items-center gap-2 rounded-full border border-white/15 bg-white/10 px-4 py-2 text-sm text-gray-100 transition hover:bg-white/15">
+                <span id="saveIcon">♡</span>
+                <span id="saveLabel">스크랩</span>
+            </button>
+        </div>
+
+        <!-- 필사 입력 섹션 -->
+        <div class="dictation-section">
+            <p class="dictation-label">문장을 따라 써보세요</p>
+            <input 
+                type="text" 
+                id="dictationInput" 
+                placeholder="위의 문장을 정확하게 입력해주세요"
+                autocomplete="off"
+            >
+            <p class="dictation-message" id="dictationMessage">오늘도 멋진 하루를 시작하세요!</p>
+        </div>
+
+        <div class="mt-10 flex flex-col gap-4 sm:flex-row sm:justify-center">
+            <button id="newQuoteBtn" class="w-full sm:w-auto px-8 py-3 rounded-full text-white font-semibold btn-primary">새로운 문장 보기</button>
+            <button id="copyBtn" class="w-full sm:w-auto px-8 py-3 rounded-full text-white font-semibold btn-secondary">문장 복사하기</button>
+            <button id="downloadBtn" class="w-full sm:w-auto px-8 py-3 rounded-full text-white font-semibold btn-secondary">이미지로 다운로드</button>
+        </div>
+
+        <div class="planner-grid">
+            <div class="planner-card">
+                <div class="flex items-center justify-between mb-6">
+                    <h3>D-Day & 메모</h3>
+                    <span class="text-sm text-slate-400">오늘을 계획하세요</span>
+                </div>
+                <label for="ddayDate">D-Day 날짜 설정</label>
+                <input id="ddayDate" type="date" class="planner-date mb-4" />
+                <p id="ddayLabel" class="planner-help mb-6">날짜를 선택하면 자동으로 D-Day가 계산됩니다.</p>
+                <label for="plannerMemo">오늘의 메모</label>
+                <textarea id="plannerMemo" class="planner-textarea" placeholder="오늘의 할일, 느낀 점, 자유 메모를 적어보세요."></textarea>
+            </div>
+
+            <div class="planner-card">
+                <div class="flex items-center justify-between mb-6">
+                    <h3>투두 리스트</h3>
+                    <span id="todoCount" class="text-sm text-slate-400">0개 완료</span>
+                </div>
+                <div class="todo-controls">
+                    <input id="todoInput" type="text" class="planner-input" placeholder="할 일을 입력하고 추가하세요" autocomplete="off" />
+                    <button id="addTodoBtn" class="btn-primary rounded-full px-6 py-3 text-white">추가</button>
+                </div>
+                <div id="todoList"></div>
+            </div>
+        </div>
+
+        <div class="mt-12">
+            <div class="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
+                <h2 class="text-xl font-semibold text-white">내가 저장한 문장 목록</h2>
+                <button id="clearSavedBtn" class="text-sm text-gray-400 hover:text-white transition">모두 지우기</button>
+            </div>
+            <div id="savedQuotesList" class="mt-6 space-y-4"></div>
+            <p id="emptySavedText" class="mt-6 text-sm text-gray-500">저장한 문장이 없습니다. 마음에 드는 문장을 스크랩해보세요.</p>
+        </div>
+    </div>
+
+    <button id="openCustomQuoteBtn" class="floating-action">나만의 문장 등록</button>
+
+    <div id="customQuoteModal" class="modal-backdrop">
+        <div class="modal-content">
+            <h3>나만의 문장 등록하기</h3>
+            <label for="customQuoteText">문장</label>
+            <textarea id="customQuoteText" class="planner-textarea" placeholder="오늘의 카드에 표시할 문장을 입력하세요"></textarea>
+            <label for="customQuoteSource" class="mt-4">출처 / 작성자 (선택)</label>
+            <input id="customQuoteSource" type="text" class="planner-input mt-2" placeholder="예: 나의 한마디, 오늘의 다짐" />
+            <div class="modal-actions">
+                <button id="clearCustomQuoteBtn" class="btn-secondary rounded-full px-5 py-3 text-white">초기화</button>
+                <button id="closeCustomQuoteBtn" class="btn-secondary rounded-full px-5 py-3 text-white">취소</button>
+                <button id="saveCustomQuoteBtn" class="btn-primary rounded-full px-5 py-3 text-white">적용하기</button>
+            </div>
+        </div>
+    </div>
+
+    <div id="toastContainer" class="fixed left-1/2 bottom-8 -translate-x-1/2 z-50"></div>
+
+    <script src="script.js"></script>
+</body>
+</html>
